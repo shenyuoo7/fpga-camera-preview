@@ -1,22 +1,24 @@
 # Zybo Z7 相机视频流边缘预览处理系统
 
-系统工程使用 Jelly 的 Zybo Z7 / IMX219 / HDMI 设计。扩展目录保留原先针对 AXI4-Stream 的水平边缘 RTL 与模块仿真，两者未做实板联调。
+输入为每像素 24 位的 RGB 视频流。边缘处理模块按帧选择原图或黑白轮廓。下游暂停接收时，像素与帧首、行尾标记一起保持。下面的测试台可以直接检查阈值边界和连续反压。
 
-## 系统源码
+## 仿真视频反压下的边缘输出
 
-系统采用 [jelly](https://github.com/ryuz/jelly/tree/372df8531f4a33a279fc054645ac90a112ee25cb) 的源码快照，点击下列目录或文件即可查看实现。
+运行环境为 Icarus Verilog 和 vvp。
 
-- [Zybo相机到HDMI板级工程](projects/zybo_z7/zybo_z7_imx219_hdmi)
-- [视频与总线RTL](rtl)
-- [仿真测试台](testbench)
+```sh
+cd project-extensions/fpga-camera-preview
+sh run.sh
+```
 
-[原工程构建与运行说明](README.upstream.md)
+Icarus 模块仿真逐一比对 10 个参考像素，亮度差等于阈值 20 时输出黑色，超过时输出白色。连续反压最长 4 个时钟，像素和帧行标志均保持稳定。
 
-## 本仓库扩展
+## 实现与文档
 
-**[查看核心源码 · `axis_horizontal_edge.sv`](project-extensions/fpga-camera-preview/axis_horizontal_edge.sv)**
+- [查看核心源码 · axis_horizontal_edge.sv](project-extensions/fpga-camera-preview/axis_horizontal_edge.sv)
+- [Zybo相机到HDMI板级工程](projects/zybo_z7/zybo_z7_imx219_hdmi) · [视频与总线RTL](rtl) · [仿真测试台](testbench)
+- [接口、输入格式与示例](project-extensions/fpga-camera-preview/IMPLEMENTATION.md)
 
-[扩展说明、输入样例及运行步骤](project-extensions/fpga-camera-preview/README.md)。运行其中命令前，将当前目录切换到 `project-extensions/fpga-camera-preview`。
+## 开源组件与许可
 
-板级库或第三方依赖按原工程的 `.gitmodules` 固定版本，按构建说明初始化相应子模块。
-
+Jelly 提供Zybo Z7 的 IMX219 相机输入与 HDMI 输出工程。板级相机示例和 AXI4-Stream 边缘模块各有独立入口。本页结果来自模块仿真。 [Jelly 固定版本](https://github.com/ryuz/jelly/tree/372df8531f4a33a279fc054645ac90a112ee25cb) · [构建文档](README.upstream.md) · [许可说明](license.txt)
