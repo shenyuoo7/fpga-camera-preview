@@ -1,0 +1,15 @@
+[package]
+name = "client-opencv"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+prost = "0.13.1"
+tokio = { version = "1.38.2", features = ["macros", "rt-multi-thread"] }
+tonic = "0.12.3"
+opencv = "0.92.0"
+
+[build-dependencies]
+tonic-build = "0.12.0"

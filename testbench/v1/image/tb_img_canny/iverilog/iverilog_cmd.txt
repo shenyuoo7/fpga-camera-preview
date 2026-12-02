@@ -1,0 +1,6 @@
+../tb_sim.v
+../tb_sim_main.v
+-y ../../../../../rtl/library
+-y ../../../../../rtl/image
+-y ../../../../../rtl/math
+-y ../../../../../rtl/model

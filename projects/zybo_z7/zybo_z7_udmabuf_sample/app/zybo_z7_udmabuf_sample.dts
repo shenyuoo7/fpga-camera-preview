@@ -1,0 +1,36 @@
+/dts-v1/; /plugin/;
+
+/ {
+    
+    fragment@0 {  
+        target = <&fpga_region0>;
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <1>;
+
+            firmware-name = "zybo_z7_udmabuf_sample.bit.bin";
+        };
+    };
+
+    fragment@1 {
+//      target-path = "/axi";
+        target = <&amba>;
+        __overlay__ {
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            
+            uio_pl_peri {
+                compatible = "generic-uio";
+                reg = <0x43c00000 0x00100000>;
+            };
+
+            udmabuf_jelly_sample {
+//              compatible = "ikwzm,udmabuf-0.10.a";
+                compatible = "ikwzm,u-dma-buf";
+                device-name = "udmabuf-jelly-sample";
+                size = <0x00400000>;
+            };
+        };
+    };
+};
+
