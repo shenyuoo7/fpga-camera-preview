@@ -1,8 +1,25 @@
-# FPGA 相机实时采集与轮廓预览终端
+# Zybo Z7 相机视频流边缘预览处理系统
 
-视觉台架需要从摄像头直接看到画面，并能在原图和轮廓图间切换，用于检查光照和边界。
+面向相机预览链路设计 AXI4-Stream 视频处理通路，输入 24 位 RGB 像素，按帧选择原图透传或黑白边缘输出。处理过程中一并传递帧首、行尾标志，下游可在任一像素处暂停接收。
 
-[代码、样例和运行方式](portfolio/README.md)
+**[查看核心源码 · `axis_horizontal_edge.sv`](axis_horizontal_edge.sv)**
 
-原工程 https://github.com/Digilent/Zybo-Z7 ，对应提交为 `a5f11f2ed2871f18178f317b4083232acfad500c`。
-需要原工程接口的用例，请检出此版本，将本仓库的 portfolio 目录放在其根目录，再按项目说明运行。
+[tb_axis_horizontal_edge.sv](tb_axis_horizontal_edge.sv)
+
+## 快速运行
+
+在本仓库根目录运行。环境要求：Icarus Verilog 和 vvp。
+
+```sh
+sh run.sh
+```
+
+## 验证范围
+
+Icarus 模块仿真逐一比对 10 个参考像素，亮度差等于阈值 20 时输出黑色，超过时输出白色。连续反压最长 4 个时钟，像素和帧行标志均保持稳定。
+
+[输入格式、接口说明与更多用法](IMPLEMENTATION.md)
+
+## 接口与来源
+
+接口或数据格式参考 Zybo-Z7。[来源与对应版本](UPSTREAM.md)
