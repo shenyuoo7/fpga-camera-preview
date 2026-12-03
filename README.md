@@ -1,20 +1,35 @@
-# Zybo Z7 相机视频流边缘预览处理系统
+# Zybo Z7 相机预览与 RGB 视频流水线的轮廓处理
 
-输入为每像素 24 位的 RGB 视频流。边缘处理模块按帧选择原图或黑白轮廓。下游暂停接收时，像素与帧首、行尾标记一起保持。下面的测试台可以直接检查阈值边界和连续反压。
+Jelly 的 Zybo Z7-20 板级示例从 Raspberry Pi Camera Module V2（Sony IMX219）采图，由应用配置相机和视频 DMA，经帧缓冲读出，最后通过 HDMI 连接器输出 DVI 视频。本项目另提供一级 AXI4-Stream 像素处理模块，用来评估将预览画面按帧切换为黑白轮廓时的像素结果和握手时序。
 
-## 仿真视频反压下的边缘输出
+## 一行三个像素的输出
 
-运行环境为 Icarus Verilog 和 vvp。
+模块接收 24 位 RGB，默认红、绿、蓝依次位于高、中、低字节。用整数公式 `Y = (77R + 150G + 29B) >> 8` 得到亮度，再与同一行的前一有效像素取绝对差。轮廓模式的首像素输出黑色，其余像素只在差值严格超过阈值时输出白色。测试台第一行把阈值设为 20。
+
+| 输入像素 | 判定 | 输出 |
+| --- | --- | --- |
+| 白 `FFFFFF`，帧首 | 行首没有左邻像素 | 黑 |
+| 黑 `000000` | 亮度从 255 降为 0 | 白 |
+| 灰 `141414`，行尾 | 亮度差恰为 20 | 黑 |
+
+模式和阈值在成功接收帧首 `TUSER` 时锁存，帧内改配置从下一帧生效。旁路模式保留原像素。输出寄存器同时保存像素、帧首和行尾 `TLAST`，下游暂停且该寄存器已占用时，上游也暂停，三个字段一起保持。
+
+## 帧首遇到反压时，哪一拍完成传输？
+
+以测试台的第一个白色输入像素为例。下表是各上升沿**采样前**的握手信号。轮廓模式在行首输出黑色，帧首标志要和这个黑色像素一起交付。
+
+| 上升沿 | 输入 ready | 输出 valid | 输出 ready | 该拍动作 |
+| --- | ---: | ---: | ---: | --- |
+| T0 | 1 | 0 | 0 | 空寄存器接收输入，沿后保存黑色像素和帧首标志 |
+| T1、T2、T3 | 0 | 1 | 0 | 下游连续三拍暂停，输出保持 `000000`、`TUSER=1`、`TLAST=0` |
+| T4 | 1 | 1 | 1 | 下游接收该像素；本例没有新输入，沿后输出 valid 清零 |
+
+## 复现像素与反压检查
+
+从仓库根目录运行，需要 sh、Icarus Verilog 和 vvp。
 
 ```sh
-cd project-extensions/fpga-camera-preview
-sh run.sh
+sh project-extensions/fpga-camera-preview/run.sh
 ```
 
-Icarus 模块仿真逐一比对 10 个参考像素，亮度差等于阈值 20 时输出黑色，超过时输出白色。连续反压最长 4 个时钟，像素和帧行标志均保持稳定。
-
-## 实现与文档
-
-- [查看核心源码 · axis_horizontal_edge.sv](project-extensions/fpga-camera-preview/axis_horizontal_edge.sv)
-- [Zybo相机到HDMI板级工程](projects/zybo_z7/zybo_z7_imx219_hdmi) · [视频与总线RTL](rtl) · [仿真测试台](testbench)
-- [接口、输入格式与示例](project-extensions/fpga-camera-preview/IMPLEMENTATION.md) · [Jelly 板级工程文档](README.upstream.md)（板级相机示例与本页的边缘处理仿真分别运行）
+通过时打印 `PASS: 10 pixels with AXIS boundary and backpressure checks`。10 个参考像素涵盖换行、下一帧旁路和帧内修改阈值，最长一次反压为 4 拍。测试台直接驱动像素模块。将它接入板级设计后，还需要核对实际像素字节序、时序收敛和显示输出。
