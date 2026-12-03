@@ -17,8 +17,4 @@ Icarus 模块仿真逐一比对 10 个参考像素，亮度差等于阈值 20 �
 
 - [查看核心源码 · axis_horizontal_edge.sv](project-extensions/fpga-camera-preview/axis_horizontal_edge.sv)
 - [Zybo相机到HDMI板级工程](projects/zybo_z7/zybo_z7_imx219_hdmi) · [视频与总线RTL](rtl) · [仿真测试台](testbench)
-- [接口、输入格式与示例](project-extensions/fpga-camera-preview/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Jelly 提供Zybo Z7 的 IMX219 相机输入与 HDMI 输出工程。板级相机示例和 AXI4-Stream 边缘模块各有独立入口。本页结果来自模块仿真。 [Jelly 固定版本](https://github.com/ryuz/jelly/tree/372df8531f4a33a279fc054645ac90a112ee25cb) · [构建文档](README.upstream.md) · [许可说明](license.txt)
+- [接口、输入格式与示例](project-extensions/fpga-camera-preview/IMPLEMENTATION.md) · [Jelly 板级工程文档](README.upstream.md)（板级相机示例与本页的边缘处理仿真分别运行）
